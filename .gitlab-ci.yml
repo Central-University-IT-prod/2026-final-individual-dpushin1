@@ -1,0 +1,28 @@
+image: gradle:9.3.1-jdk25-alpine
+
+services:
+  - name: docker:dind
+    alias: docker
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_DRIVER: overlay2
+
+stages:
+  - build
+  - test
+
+build:
+    stage: build
+    script:
+      - gradle assemble --no-daemon
+    artifacts:
+      paths:
+        - build/libs/*.jar
+      expire_in: 1 day
+
+test:
+    stage: test
+    script:
+      - gradle test --no-daemon
